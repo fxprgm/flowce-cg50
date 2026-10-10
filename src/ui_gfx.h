@@ -12,8 +12,21 @@
 extern "C" {
 #endif
 
+#ifdef CG50 // the fx-CG50's whole display
+#define UI_W 396
+#define UI_H 224
+#else
 #define UI_W 320
 #define UI_H 240
+#endif
+// the soft keys under the screen: key i (F1 = 0) is centered at UI_FK_X(i), UI_FK_W apart (the
+// CG50's six F keys span its 396 px; the CE's five, its 320)
+#ifdef CG50
+#define UI_FK_W 66
+#else
+#define UI_FK_W 64
+#endif
+#define UI_FK_X(i) (UI_FK_W / 2 + UI_FK_W * (i))
 
 extern unsigned char * ui_fb;               // drawing target: the screen (lcd_Ram, 8 bpp) or a band
 extern int ui_cx0, ui_cy0, ui_cx1, ui_cy1;  // clip rectangle [x0,x1) x [y0,y1)

@@ -2,8 +2,13 @@
 #define GRAPHIC_H
 
 
+#ifdef CG50 // the fx-CG50's whole display
+#define VIR_LCD_PIX_W   396
+#define VIR_LCD_PIX_H   224
+#else
 #define VIR_LCD_PIX_W   320
 #define VIR_LCD_PIX_H   240
+#endif
 #define GL_WHITE        127
 
 #ifdef __cplusplus

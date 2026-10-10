@@ -1,6 +1,10 @@
 //#define DBG 0
 #define WITH_LCDMALLOC 1
-#define KHICAS_STACK 1
+#if defined TICE && !defined CG50
+#define KHICAS_STACK 1 // eZ80 asm: KhiCAS runs on its own stack
+#else
+#define KHICAS_STACK 0
+#endif
 
 #include <string>
 #include <stdlib.h>
@@ -1138,7 +1142,7 @@ void save_session(){
 }
 
 static bool starting; // main1: the session restored at start (the FlowCE start screen)
-#ifdef TICE
+#if defined TICE && !defined CG50 // (eZ80 asm, TI-OS calls)
 // The installer's appvars, AppIns00, AppIns01...: INST leaves the first four (255 KB) in the archive
 // (Bernard, 2026-10-22: the installer should remove them). Deleted at the start, the OS's way for an
 // archived variable (_ChkFindSym, then _DelVarArc, as the toolchain's ti_Delete). Eight names missing
@@ -1665,7 +1669,11 @@ void load_khicas_vars(const char * BUF){
 // Emptied before leaving: the destructors of static objects are not needed then, and would run
 // after the screen and the stack are given back. (Up to 2.2.3 a record of the list was wiped at
 // the start, graphic.c: 2nd quit called 0xFFFFFF and the calculator restarted.)
+#ifdef CG50 // (gint's exit: nothing to empty)
+static void * _atexit_functions;
+#else
 extern "C" void * _atexit_functions;
+#endif
 
 void stop(const char * s)
 {
@@ -1803,6 +1811,7 @@ int main1(){
 // uintptr_t stack_ptr=0;
 
 int main(){
+#if defined TICE && !defined CG50 // the CE app's flash window
   uintptr_t appstart=(0x3b0000-3);
   appstart -= *(uintptr_t *) appstart;
   uintptr_t pcmain = (uintptr_t) main;
@@ -1811,7 +1820,6 @@ int main(){
 #endif
   if (pcmain<appstart || pcmain>=0x3b0000)
     return 1;
-#ifdef TICE
   remove_installer_vars(); // (on the OS's stack, before the app's: the OS writes the flash)
 #endif
 #if KHICAS_STACK

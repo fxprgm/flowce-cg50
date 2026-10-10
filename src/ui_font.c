@@ -52,7 +52,7 @@ int ui_text_width(const ui_face * f, const char * s, int n) {
 
 // the 4 pixels of a glyph byte, high bits first: their masks and the level-2 value under each
 static const unsigned char pmask[4] = {0xc0, 0x30, 0x0c, 0x03}, pmid[4] = {0x80, 0x20, 0x08, 0x02};
-#ifdef TICE
+#if defined TICE && !defined CG50 // eZ80 machine code
 // the same loop in assembly (tools/asm/ui_blit.asm), for glyphs not clipped horizontally and not
 // opaque: KhiCAS runs from flash, where every instruction fetch is slow
 #include "ui_blit_code.h"
@@ -67,7 +67,7 @@ unsigned char ui_blit_c; // test switch (tools/emu pokes it): 1 = always the C l
 // so a zero byte means the rest of it is transparent.
 static void blit_rows(unsigned char * dst, const unsigned char * bp, unsigned char mi, unsigned char uw,
                       unsigned char rows, unsigned char xa, unsigned char xb, const unsigned char * ramp, int opaque) {
-#ifdef TICE
+#if defined TICE && !defined CG50 // eZ80 machine code
   if (!ui_blit_c && !xa && xb == uw && !opaque) {
     ((ui_blit_fn)(const void *)ui_blit2_code)(dst, bp, mi, uw, rows, ramp);
     return;

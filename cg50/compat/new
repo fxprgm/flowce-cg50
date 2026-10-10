@@ -1,0 +1,9 @@
+// Minimal <new> for the freestanding sh-elf toolchain (no libstdc++).
+#ifndef CG50_COMPAT_NEW
+#define CG50_COMPAT_NEW
+#include <stddef.h>
+inline void * operator new(size_t, void * p) noexcept { return p; }
+inline void * operator new[](size_t, void * p) noexcept { return p; }
+inline void operator delete(void *, void *) noexcept {}
+inline void operator delete[](void *, void *) noexcept {}
+#endif

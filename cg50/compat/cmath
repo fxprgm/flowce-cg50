@@ -1,0 +1,16 @@
+// <cmath> for the freestanding sh-elf toolchain: openlibm's functions, also in std:: (= ustl,
+// config.h #defines std ustl).
+#ifndef CG50_COMPAT_CMATH
+#define CG50_COMPAT_CMATH
+#include <math.h>
+#ifdef __cplusplus
+namespace ustl {
+  using ::sin; using ::cos; using ::tan; using ::asin; using ::acos; using ::atan; using ::atan2;
+  using ::sinh; using ::cosh; using ::tanh; using ::asinh; using ::acosh; using ::atanh;
+  using ::exp; using ::log; using ::log10; using ::log2; using ::log1p; using ::expm1;
+  using ::pow; using ::sqrt; using ::cbrt; using ::hypot; using ::fabs; using ::floor; using ::ceil;
+  using ::fmod; using ::frexp; using ::ldexp; using ::modf; using ::round; using ::trunc; using ::rint;
+  using ::lgamma; using ::tgamma; using ::erf; using ::erfc;
+}
+#endif
+#endif

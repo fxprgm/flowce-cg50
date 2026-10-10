@@ -11,7 +11,7 @@
   The exact rules are at the top of tiinput.cc.
 */
 #include <string>
-#if defined(TICE) && !defined(std)
+#if (defined(TICE) || defined(CG50)) && !defined(std)
 #define std ustl
 #endif
 

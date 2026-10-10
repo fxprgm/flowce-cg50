@@ -143,10 +143,17 @@ void dbgprint(int i){
   os_draw_string(20,60,SDK_WHITE,SDK_BLACK,buf,false);
 }
 
+#ifdef CG50 // AC/ON is the CG50's ON key: no latch
+#define kb_On cg50_kb_on()
+#define kb_EnableOnLatch() ((void)0)
+#define kb_DisableOnLatch() ((void)0)
+#define kb_ClearOnLatch() ((void)0)
+#else
 #define kb_On (*(volatile uint8_t*)0xF00020 & 1)
 #define kb_EnableOnLatch() ((*(volatile uint8_t*)0xF0002C) |= 1)
 #define kb_DisableOnLatch() ((*(volatile uint8_t*)0xF0002C) &= ~1)
 #define kb_ClearOnLatch() ((*(volatile uint8_t*)0xF00028) = 1)
+#endif
 
 // getkey polls (test harness: tools/emu waits for this counter to move = ready for the next key)
 volatile unsigned getkey_polls;
@@ -182,7 +189,9 @@ void key_latch(void){ key_push(); }
 // a TI-83 Premium CE (the boot code's hardware type 1; KhiCAS's 83 build: FRANCAIS): its keyboard has
 // trig, resol and frac where the TI-84 Plus CE has sin, cos and tan, pi on 2nd trig
 int sdk_ti83(void){
-#ifdef FRANCAIS
+#ifdef CG50 // (the CG50's keys map onto the TI-84 Plus CE's)
+  return 0;
+#elif defined FRANCAIS
   return 1;
 #else
   static signed char m=-1;
@@ -384,7 +393,11 @@ void GetKey(int * key){
   *key=getkey(0);
 }
 int iskeydown(int key){
+#ifdef CG50
+  return 0; // TODO: TI scan code -> CG50 key
+#else
   return kb_Data[1] == key;
+#endif
 }
 
 // if (kb_On) ...
@@ -739,6 +752,9 @@ int os_file_browser(const char ** filenames,int maxrecords,const char * extensio
 // gfx_SetTextScale(uint8_t width_scale, uint8_t height_scale)
 // gfx_SetTextConfig
 void sync_screen(){
+#ifdef CG50
+  cg50_flush(); // the CE draws straight to the LCD; the CG50 build to a shadow buffer
+#endif
   //gfx_Wait();
   // gfx_BlitBuffer(); // shoud be done if gfx_SetDrawBuffer() is active;
 }

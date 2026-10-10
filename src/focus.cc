@@ -14,7 +14,7 @@
 #include "ui_font.h"
 #include "ui_fontdata.h"
 #include "ui_math.h"
-#ifdef TICE
+#if defined TICE || defined CG50
 #include <sys/power.h>
 #include <sys/lcd.h>             // (KhiCAS + Flow's thumbnails: the palette)
 #include <sys/rtc.h>
@@ -75,10 +75,10 @@ enum { SB = 30, MB = 13, ST = SB, SBOT = UI_H - MB, SH = SBOT - ST, PEEK = 30, M
 // KhiCAS's console in FlowCE's look: the history from the top (inputs left, results right, one
 // size), the edit line under it (HX: its left edge)
 enum { SB = 16, MB = 22, ST = SB, SBOT = UI_H - MB, SH = SBOT - ST, PEEK = 30, MAXE = 64,
-       IN_LV = 4, OUT_LV = 4, HERO_LV = 3, W_IN = 296, W_OUT = 296, IN_MAXH = 64, TOP = 2, HX = 12 };
+       IN_LV = 4, OUT_LV = 4, HERO_LV = 3, W_IN = UI_W - 24, W_OUT = UI_W - 24, IN_MAXH = 64, TOP = 2, HX = 12 };
 #else
 enum { SB = 16, MB = 22, ST = SB, SBOT = UI_H - MB, SH = SBOT - ST, PEEK = 30, MAXE = 64,
-       IN_LV = 5, OUT_LV = 3, HERO_LV = 0, W_IN = 286, W_OUT = 292, IN_MAXH = 34, TOP = 0, HX = 12 };
+       IN_LV = 5, OUT_LV = 3, HERO_LV = 0, W_IN = UI_W - 34, W_OUT = UI_W - 28, IN_MAXH = 34, TOP = 0, HX = 12 };
 #endif
 
 static int hero_last;      // the last result is shown large (until edited or cleared)
@@ -402,7 +402,7 @@ static __attribute__((noinline)) void draw_result(const fent & e, int right, int
     const ui_face * tf = &ui_tr10;
     const int tc = UC_SUB;
 #endif
-    while (n > 1 && ui_text_width(tf, s, n) > 280) { --n; cut = 1; }
+    while (n > 1 && ui_text_width(tf, s, n) > UI_W - 40) { --n; cut = 1; }
     int w = ui_text_width(tf, s, n) + (cut ? ui_text_width(tf, "...", 3) : 0);
     int x = ui_draw_text(tf, s, n, right - w, base, ramp(tc, bg), 0);
     if (cut) ui_draw_text(tf, "...", 3, right - w + x, base, ramp(tc, bg), 0);
@@ -597,10 +597,10 @@ static void hero_prepare(int y0, int h) {
     mi_layout & L = *HL;
     focus_phase = 2;
     mi_arg_label = focus_arg_label; // empty arguments show their names (focus_catalog.cc)
-    hero_lv = ui_math_refit(s, strlen(s), hcaret, HERO_LV, hero_lv, 296, h - 24 > 20 ? h - 24 : 20, MI_F_CALLBOX | MI_F_HINTS, L);
+    hero_lv = ui_math_refit(s, strlen(s), hcaret, HERO_LV, hero_lv, UI_W - 24, h - 24 > 20 ? h - 24 : 20, MI_F_CALLBOX | MI_F_HINTS, L);
     focus_phase = 3;
     hx = (UI_W - L.width) / 2; hbase = y0 + (h - (L.asc + L.desc)) / 2 + L.asc;
-    if (L.width > 296) { // caret kept in view
+    if (L.width > UI_W - 24) { // caret kept in view
       hx = UI_W / 2 - L.cx;
       if (hx > 12) hx = 12;
       if (hx + L.width < UI_W - 12) hx = UI_W - 12 - L.width;
@@ -1058,7 +1058,7 @@ static void hero_peek_paint(int y) { // history mode: the edit line, small, at t
   ui_fill(10, y + 2, UI_W - 20, 1, col(UC_LINE));
   const char * s = (const char *)Console_GetEditLine();
   int b = y + 20;
-  if (s && *s && console_edit2d()) { fitc c = fitted(s, 5, 230, 22, MI_F_CALLBOX); draw_math(s, c, 14, b, UC_SUB, UC_BG, MI_F_CALLBOX); }
+  if (s && *s && console_edit2d()) { fitc c = fitted(s, 5, UI_W - 90, 22, MI_F_CALLBOX); draw_math(s, c, 14, b, UC_SUB, UC_BG, MI_F_CALLBOX); }
   else { // how to reuse a calculation (B. Parisse looked for the way to paste an entry)
     int x = key_hint(14, b, "enter", "paste") + 12;
     x = key_hint(x, b, "<", "entry") + 10;
@@ -1073,7 +1073,7 @@ static void hero_peek_paint(int y) { // history mode: the edit line, small, at t
 // up to three times); full redraws pass force.
 static int hist_sel = -1; // entry selected in the history, -1 in edit mode
 // the status bar in 3 zones redrawn separately: mode label | message | 2nd/alpha chip, battery
-enum { SZ_L = 112, SZ_R = 226 };
+enum { SZ_L = 112, SZ_R = UI_W - 94 };
 static char stat_l[32], stat_m[sizeof(smsg)];
 static int stat_r = -1;
 static const char * stat_view; // a full-screen view's label (focus_status_label), 0: the console's
@@ -1331,15 +1331,15 @@ static int tab_c0, tab_c1; // the card's columns [c0, c1); c1 <= c0: none
 void focus_tab_card(int c0, int c1) { tab_c0 = c0; tab_c1 = c1; }
 void focus_tab_open_box(int i) {
   enum { RF = 4 }; // the inner corners' radius
-  const int cx = 32 + 64 * i, y1 = UI_H - 1; // the tab: rows [SBOT, y1)
+  const int cx = UI_FK_X(i), y1 = UI_H - 1; // the tab: rows [SBOT, y1)
   const unsigned char W = ui_col(1, UC_CARD), L = ui_col(1, UC_LINE);
-  int x0 = cx - 32, x1 = cx + 32;
+  int x0 = cx - UI_FK_W / 2, x1 = cx + UI_FK_W / 2;
   ui_clip(0, SBOT + 1, UI_W, UI_H);
-  ui_fill(cx - 32, SBOT + 1, 64, MB - 1, ui_col(0, UC_BAR)); // its key's place, dimmed as the bar
+  ui_fill(cx - UI_FK_W / 2, SBOT + 1, UI_FK_W, MB - 1, ui_col(0, UC_BAR)); // its key's place, dimmed as the bar
   if (tab_c1 <= tab_c0) {
-    ui_rrect(1, x0 + 1, SBOT + 2, 62, y1 - SBOT - 2, 6, UC_CARD, UC_DIMBAR);
-    ui_rframe(1, x0 + 2, SBOT + 3, 60, y1 - SBOT - 4, 5, UC_LINE, UC_CARD);
-    ui_clip(cx - 32, SBOT + 1, cx + 32, UI_H);
+    ui_rrect(1, x0 + 1, SBOT + 2, UI_FK_W - 2, y1 - SBOT - 2, 6, UC_CARD, UC_DIMBAR);
+    ui_rframe(1, x0 + 2, SBOT + 3, UI_FK_W - 4, y1 - SBOT - 4, 5, UC_LINE, UC_CARD);
+    ui_clip(cx - UI_FK_W / 2, SBOT + 1, cx + UI_FK_W / 2, UI_H);
     return;
   }
   const int fl = x0 < tab_c0 + 8 + RF, fr = x1 > tab_c1 - 8 - RF; // at the card's side
@@ -1366,28 +1366,28 @@ void focus_tab_open_box(int i) {
       ui_clip(0, SBOT - 8, UI_W, UI_H);
     }
   }
-  ui_clip(cx - 32, SBOT + 1, cx + 32, UI_H);
+  ui_clip(cx - UI_FK_W / 2, SBOT + 1, cx + UI_FK_W / 2, UI_H);
 }
 // the tab of F-key i in the standard layer; on: its popover is open (drawn bright, bank 1)
 void focus_tab(int i, int on, int bank) {
 #ifdef FLOWCE_TILOOK
   { // the label in small gray letters; its menu open: white on black
     const char * w = i == 3 && forms_key() ? "forms" : tab_word[i];
-    int cx = 32 + 64 * i, lw = ui_text_width(&ui_tr9, w, -1);
-    ui_clip(cx - 32, SBOT, cx + 32, UI_H);
-    ui_fill(cx - 32, SBOT, 64, MB, ui_col(bank, UC_BAR));
+    int cx = UI_FK_X(i), lw = ui_text_width(&ui_tr9, w, -1);
+    ui_clip(cx - UI_FK_W / 2, SBOT, cx + UI_FK_W / 2, UI_H);
+    ui_fill(cx - UI_FK_W / 2, SBOT, UI_FK_W, MB, ui_col(bank, UC_BAR));
     if (on) ui_fill(cx - lw / 2 - 3, SBOT, lw + 6, MB, ui_col(bank, UC_INK));
     ui_draw_text(&ui_tr9, w, -1, cx - lw / 2, SBOT + LB, ui_ramp(bank, on ? UC_WHITE : UC_BARINK, on ? UC_INK : UC_BAR), 0);
     ui_noclip();
     return;
   }
 #endif
-  int cx = 32 + 64 * i, by = SBOT + 15, fm = i == 3 && forms_key();
+  int cx = UI_FK_X(i), by = SBOT + 15, fm = i == 3 && forms_key();
   const char * w = fm ? "forms" : tab_word[i];
   if (on) focus_tab_open_box(i);
   else {
-    ui_clip(cx - 32, SBOT + 1, cx + 32, UI_H);
-    ui_fill(cx - 32, SBOT + 1, 64, MB - 1, ui_col(bank, UC_BAR));
+    ui_clip(cx - UI_FK_W / 2, SBOT + 1, cx + UI_FK_W / 2, UI_H);
+    ui_fill(cx - UI_FK_W / 2, SBOT + 1, UI_FK_W, MB - 1, ui_col(bank, UC_BAR));
   }
   const ui_face * f = on ? &ui_tb10 : &ui_tr10;
   int bg = on ? UC_CARD : UC_BAR, lw = ui_text_width(f, w, -1), x0 = cx - (16 + lw) / 2 - on; // (on: the ink centered in the tab)
@@ -1442,9 +1442,12 @@ static void bar_draw(int keyflag, int force) {
     int fg = layer == 1 ? UC_BLUE : layer ? UC_GREEN : UC_BARINK;
     for (int i = 0; i < 5; ++i) {
       if (i == 2 && focus_revealing()) focus_wave_landed(); // (the start screen's wave: it fades into the word)
-      ui_text(&ui_tr10, lab[i], 32 + 64 * i, SBOT + LB, fg, UC_BAR, 1);
+      ui_text(&ui_tr10, lab[i], UI_FK_X(i), SBOT + LB, fg, UC_BAR, 1);
     }
   }
+#ifdef CG50 // the sixth F key: the settings (2nd: quit), as the TI's mode key (cg50/platform/ce_gint.c)
+  if (layer != 2 && !one) ui_text(&ui_tr10, layer ? "quit" : "mode", UI_FK_X(5), SBOT + LB, layer ? UC_BLUE : UC_BARINK, UC_BAR, 1);
+#endif
   ui_noclip();
   if (band) {
 #ifdef FLOWCE_TILOOK
@@ -1477,12 +1480,12 @@ void focus_bar_tabs(const char * const * labels, int on) {
   ui_fill(0, SBOT, UI_W, 1, col(UC_BARLINE));
   for (int i = 0; i < 5; ++i) {
 #ifdef FLOWCE_TILOOK
-    int cx = 32 + 64 * i, bg = i == on ? UC_INK : UC_BAR;
+    int cx = UI_FK_X(i), bg = i == on ? UC_INK : UC_BAR;
     if (i == on) ui_fill(cx - ui_text_width(&ui_tr9, labels[i], -1) / 2 - 3, SBOT, ui_text_width(&ui_tr9, labels[i], -1) + 6, MB, col(UC_INK));
     ui_text(&ui_tr9, labels[i], cx, SBOT + LB, i == on ? UC_WHITE : UC_BARINK, bg, 1);
 #else
-    int cx = 32 + 64 * i, bg = i == on ? UC_ACCSOFT : UC_BAR;
-    if (i == on) ui_rrect(0, cx - 30, SBOT + 3, 60, MB - 5, 6, UC_ACCSOFT, UC_BAR);
+    int cx = UI_FK_X(i), bg = i == on ? UC_ACCSOFT : UC_BAR;
+    if (i == on) ui_rrect(0, cx - UI_FK_W / 2 + 2, SBOT + 3, UI_FK_W - 4, MB - 5, 6, UC_ACCSOFT, UC_BAR);
     ui_text(i == on ? &ui_tb10 : &ui_tr10, labels[i], cx, SBOT + 15, i == on ? UC_ACC : UC_BARINK, bg, 1);
 #endif
   }

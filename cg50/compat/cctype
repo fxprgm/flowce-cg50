@@ -1,0 +1,2 @@
+// <cctype> for the freestanding sh-elf toolchain: the C header, nothing in std::
+#include <ctype.h>

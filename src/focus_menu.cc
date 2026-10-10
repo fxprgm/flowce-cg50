@@ -171,9 +171,9 @@ static void geometry(int id, const fm_menu & m, int rmin = 0) {
       if (rmin && vis < 99) rows = vis = (SBOT - ST - 12) / r0;
       rh = (SBOT - ST - 12) / rows;
     } else rh = r0;
-    pw = f ? 310 : LW; ph = rows * rh + 10;
+    pw = f ? UI_W - 10 : LW; ph = rows * rh + 10;
   }
-  int anchor = id < 5 ? 32 + 64 * id : UI_W / 2, mg = id < 5 ? 1 : 4; // (DeltaCE: a key's card over its whole tab)
+  int anchor = id < 5 ? UI_FK_X(id) : UI_W / 2, mg = id < 5 ? 1 : 4; // (DeltaCE: a key's card over its whole tab)
   px = anchor - pw / 2;
   if (px < mg) px = mg;
   if (px > UI_W - pw - mg) px = UI_W - pw - mg;
@@ -755,7 +755,7 @@ void focus_table(const char * const * head, int ncol, const char * const * cells
 // a line starting with a word ending in ':' bold), up/down scroll, EXIT/EXE close (fk: F1-F5 too,
 // any layer). The caller repaints the console afterwards. Returns the key that closed it.
 int focus_text(const char * t, const char * s, int fk) {
-  enum { LMAX = 120, LH = 17, W = 296, Y0 = 20 };
+  enum { LMAX = 120, LH = 17, W = UI_W - 24, Y0 = 20 };
   static short ls[LMAX], ll[LMAX];
   int n = 0, i = 0;
   while (s[i] && n < LMAX) { // greedy wrap at spaces
@@ -1173,7 +1173,7 @@ static void tab_text(int i, const char * w, int fg) {
   while (w[n] && n < 15) { b[n] = w[n]; ++n; }
   while (n && b[n - 1] == ' ') --n;
   b[n] = 0;
-  int cx = 32 + 64 * i, tw = ui_text_width(&ui_tb10, b, -1);
+  int cx = UI_FK_X(i), tw = ui_text_width(&ui_tb10, b, -1);
   focus_tab_open_box(i);
   ui_draw_text(&ui_tb10, b, -1, cx - tw / 2, SBOT + 15, ui_ramp(1, fg, UC_CARD), 0);
   ui_noclip();
@@ -1295,7 +1295,7 @@ int focus_fmenu(int idx, const char * const * e, int n) {
     geometry(col, m);
     if (rh > 24) { rh = 24; ph = n * rh + 10; }
     pw = wm + 52; // (the keycap, the name, a margin)
-    px = 32 + 64 * col - pw / 2;
+    px = UI_FK_X(col) - pw / 2;
     if (px < 1) px = 1;
     if (px > UI_W - pw - 1) px = UI_W - pw - 1;
     py = SBOT - ph;
@@ -1714,7 +1714,7 @@ static void theme_card(int id, int oy) {
   const int k0 = focus_theme();
   int sel = k0;
   pw = 3 * TW + 10; ph = 3 * THH + 10;
-  px = 32 + 64 * id - pw / 2;
+  px = UI_FK_X(id) - pw / 2;
   if (px < 1) px = 1;
   if (px > UI_W - pw - 1) px = UI_W - pw - 1;
   py = SBOT - ph;

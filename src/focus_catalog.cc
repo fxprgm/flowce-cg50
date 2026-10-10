@@ -292,7 +292,7 @@ static void example() {
   int k = example_text(s.C[s.idx[s.sel]], s.ex, sizeof(s.ex));
   if (!k) return;
   focus_phase = 61;
-  s.exlv = ui_math_fit(s.ex, k, -1, 5, 296, EH, 0, s.L);
+  s.exlv = ui_math_fit(s.ex, k, -1, 5, UI_W - 24, EH, 0, s.L);
 }
 
 // ------------------------------------------------------------------ painting
@@ -323,7 +323,7 @@ static int text_cut(const ui_face * f, const char * s, int n, int x, int base, i
 
 static void field_text() { // the query and caret (or the placeholder), the count
   cat_state & s = *S;
-  ui_fill(30, CY + 1, 275, CH - 2, col(UC_CARD));
+  ui_fill(30, CY + 1, UI_W - 45, CH - 2, col(UC_CARD));
   int x = 32, base = CY + 15;
   if (s.ql) x += ui_draw_text(&ui_tb12, s.q, -1, x, base, ramp(UC_INK, UC_CARD), 0) + 1;
   else ui_draw_text(&ui_tr12, "Search commands", -1, x + 1, base, ramp(UC_SUB, UC_CARD), 0);
@@ -333,7 +333,7 @@ static void field_text() { // the query and caret (or the placeholder), the coun
   do d[k++] = (char)('0' + n % 10); while (n /= 10);
   while (k) m[j++] = d[--k];
   strcpy(m + j, s.ni == 1 ? " match" : " matches");
-  ui_draw_text(&ui_tr10, m, -1, 304 - ui_text_width(&ui_tr10, m, -1), base, ramp(UC_SUB, UC_CARD), 0);
+  ui_draw_text(&ui_tr10, m, -1, UI_W - 16 - ui_text_width(&ui_tr10, m, -1), base, ramp(UC_SUB, UC_CARD), 0);
 }
 
 static void row_draw(int r) { // row r of the view: the name in bold, the description cut
@@ -342,23 +342,23 @@ static void row_draw(int r) { // row r of the view: the name in bold, the descri
   if (i >= s.ni) return;
   const catalogFunc & c = s.C[s.idx[i]];
   int y = LT + r * RH, on = i == s.sel, bg = on ? UC_ACC : UC_BG;
-  if (on) ui_rrect(0, 6, y, 306, RH, 5, UC_ACC, UC_BG);
+  if (on) ui_rrect(0, 6, y, UI_W - 14, RH, 5, UC_ACC, UC_BG);
   int w = text_cut(&ui_tb12, c.name, name_len(c.name), 13, y + 14, 200, ramp(on ? UC_ONACC : UC_INK, bg));
   int dx = 13 + w + 10 > DX ? 13 + w + 10 : DX;
-  if (c.desc) text_cut(&ui_tr10, catalog_desc(c.desc), -1, dx, y + 14, 306 - dx, ramp(on ? UC_ONACC : UC_SUB, bg));
+  if (c.desc) text_cut(&ui_tr10, catalog_desc(c.desc), -1, dx, y + 14, UI_W - 14 - dx, ramp(on ? UC_ONACC : UC_SUB, bg));
 }
 
 static void footer_draw() { // the selected entry: signature, "enter insert", example
   cat_state & s = *S;
-  ui_fill(8, FL, 304, 1, col(UC_LINE));
+  ui_fill(8, FL, UI_W - 16, 1, col(UC_LINE));
   if (!s.ni) return;
   const catalogFunc & c = s.C[s.idx[s.sel]];
   int hw = ui_text_width(&ui_tb9, "enter  insert", -1);
-  ui_draw_text(&ui_tb9, "enter  insert", -1, 308 - hw, SY, ramp(UC_SUB, UC_BG), 0);
-  text_cut(&ui_tb10, c.name, -1, 12, SY, 296 - hw - 10, ramp(UC_INK, UC_BG));
+  ui_draw_text(&ui_tb9, "enter  insert", -1, UI_W - 12 - hw, SY, ramp(UC_SUB, UC_BG), 0);
+  text_cut(&ui_tb10, c.name, -1, 12, SY, UI_W - 24 - hw - 10, ramp(UC_INK, UC_BG));
   if (s.exlv < 0) return;
   int y0 = ui_cy0, y1 = ui_cy1; // the band's rows; a tall example stays under the signature
-  ui_clip(0, y0 > EY ? y0 : EY, 312, y1);
+  ui_clip(0, y0 > EY ? y0 : EY, UI_W - 8, y1);
   ui_math_draw(s.L, s.ex, s.exlv, 12, EY + (EH - (s.L.asc + s.L.desc)) / 2 + s.L.asc, 0, UC_INK, UC_BG, UC_ACC);
   ui_clip(0, y0, UI_W, y1);
 }
@@ -369,8 +369,8 @@ static void paint_band(int b, int e) { // everything in rows [b, e)
   ui_clip(0, b, UI_W, e);
   ui_fill(0, b, UI_W, e - b, col(UC_BG));
   if (b < CY + CH) { // the field: a card, the magnifier
-    ui_rrect(0, 8, CY, 304, CH, 8, UC_CARD, UC_BG);
-    ui_rframe(0, 8, CY, 304, CH, 8, UC_LINE, UC_BG);
+    ui_rrect(0, 8, CY, UI_W - 16, CH, 8, UC_CARD, UC_BG);
+    ui_rframe(0, 8, CY, UI_W - 16, CH, 8, UC_LINE, UC_BG);
     focus_icon(IC_SEARCH, 21, CY + 11, 0, UC_SUB, UC_CARD);
     field_text();
   }
@@ -378,8 +378,8 @@ static void paint_band(int b, int e) { // everything in rows [b, e)
     if (LT + r * RH < e && LT + (r + 1) * RH > b) row_draw(r);
   if (b < LB && e > LT) {
     if (s.sb > 0) { // a thin scrollbar
-      ui_fill(315, LT, 2, ROWS * RH, col(UC_LINE));
-      ui_fill(315, s.sb >> 8, 2, s.sb & 0xff, col(UC_ACC));
+      ui_fill(UI_W - 5, LT, 2, ROWS * RH, col(UC_LINE));
+      ui_fill(UI_W - 5, s.sb >> 8, 2, s.sb & 0xff, col(UC_ACC));
     }
     if (s.sb < 0) {
       char m[QMAX + 24];
@@ -435,9 +435,9 @@ static __attribute__((noinline)) void scroll(int d) {
   else s.shown[r0] = s.shown[r0 + 1] = -2; // painted by rows_update
   int ty = s.sb >> 8, tl = s.sb & 0xff;
   ui_noclip();
-  ui_fill(315, LT, 2, ty - LT, col(UC_LINE));
-  ui_fill(315, ty, 2, tl, col(UC_ACC));
-  ui_fill(315, ty + tl, 2, LB - ty - tl, col(UC_LINE));
+  ui_fill(UI_W - 5, LT, 2, ty - LT, col(UC_LINE));
+  ui_fill(UI_W - 5, ty, 2, tl, col(UC_ACC));
+  ui_fill(UI_W - 5, ty + tl, 2, LB - ty - tl, col(UC_LINE));
 }
 
 // the rows that changed, the selected one first; 0 if a key stopped it
@@ -474,7 +474,7 @@ static void update() {
       int band = ui_band_open(48) >= CH;
       focus_phase = 62;
       if (band) { ui_band_begin(CY + 1, CY + CH - 1); ui_band_load(); }
-      ui_clip(30, CY + 1, 305, CY + CH - 1);
+      ui_clip(30, CY + 1, UI_W - 15, CY + CH - 1);
       field_text();
       ui_noclip();
       if (band) ui_band_end();

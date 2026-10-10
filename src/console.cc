@@ -503,7 +503,7 @@ void draw_line(int x1, int y1, int x2, int y2, int color,unsigned short motif) {
         y2=LCD_HEIGHT_PX-1;
       if (y1<0)
         y1=0;
-      lcdptr=((unsigned char *) lcd_Ram)+x1+(y1<<8)+(y1<<6);
+      lcdptr=((unsigned char *) lcd_Ram)+x1+y1*LCD_WIDTH_PX;
       for (;y1<=y2;++y1){
         *lcdptr=color;
         lcdptr+=LCD_WIDTH_PX;
@@ -522,7 +522,7 @@ void draw_line(int x1, int y1, int x2, int y2, int color,unsigned short motif) {
         x1=0;
       if (x2>=LCD_WIDTH_PX)
         x2=LCD_WIDTH_PX-1;
-      lcdptr=((unsigned char *) lcd_Ram)+x1+(y1<<8)+(y1<<6);
+      lcdptr=((unsigned char *) lcd_Ram)+x1+y1*LCD_WIDTH_PX;
       const unsigned char * lcdend=lcdptr+(x2-x1);
       for (;lcdptr<=lcdend;++lcdptr)
         *lcdptr=color;
@@ -530,7 +530,7 @@ void draw_line(int x1, int y1, int x2, int y2, int color,unsigned short motif) {
     }
   }
 #ifdef TICE
-  lcdptr=((unsigned char *) lcd_Ram)+x1+(y1<<8)+(y1<<6);
+  lcdptr=((unsigned char *) lcd_Ram)+x1+y1*LCD_WIDTH_PX;
 #else
   lcdptr=((unsigned char *) lcd_Ram)+x1+y1*LCD_WIDTH_PX;
 #endif
@@ -706,7 +706,7 @@ void print_alpha_shift(int keyflag){
   }
 
   string printint(int i){
-    char s[sizeof("-8388608")];
+    char s[sizeof("-2147483648")];
     boot_sprintf(s, "%d", i);
     return s;
   }
@@ -1791,13 +1791,13 @@ bool inputdouble(const char * msg1,double & d){
   }
 
   static string print_INT_(int i) {
-    char c[sizeof("-8388608")];
+    char c[sizeof("-2147483648")];
     boot_sprintf(c, "%d", i);
     return c;
   }
 
   static string hexa_print_INT_(int i){
-    char c[sizeof("0xffffff")];
+    char c[sizeof("0xffffffff")];
     boot_sprintf(c, "0x%x", i);
     return c;
   }

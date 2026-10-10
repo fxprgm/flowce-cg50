@@ -193,10 +193,14 @@
 //#define MEMMGR
 #define WITHOUT_EXCEPTIONS
 #define USTL_THROW(x) 
+#ifdef CG50 // the CG50 build (gint): fxlibc has them
+#include <sys/types.h>
+#else
 typedef unsigned off_t;
 typedef unsigned size_t;
 typedef size_t ssize_t;
 typedef unsigned mode_t ;
+#endif
 //#define rint(x) int(x+.5)
 //#define calloc(nmemb, size) malloc(size*nmemb)
 //#define strtoll strtol

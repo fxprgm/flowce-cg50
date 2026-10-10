@@ -2,7 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "ui_gfx.h"
-#ifdef TICE
+#ifdef TICE // (CG50 too: lcd_Ram is the shadow screen, cg50/compat)
 #include <time.h>
 #include <sys/lcd.h>
 #define PALETTE ((unsigned short *)lcd_Palette)
@@ -70,7 +70,7 @@ void ui_band_load(void) { band_copy(strip, FB + band_y0 * UI_W); }
 // shows it too). ui_scan_clear waits while it reads rows [y0, y1) (at most 20 ms): a block written
 // top down then, as fast as it reads, is not caught (y0: the block's top less its height in rows).
 void ui_scan_clear(int y0, int y1) {
-#ifdef TICE
+#if defined TICE && !defined CG50 // (the CE's LCD controller; the CG50's screen is a VRAM copy)
   const unsigned char * a = FB + (y0 < 2 ? 0 : y0 - 2) * UI_W, * b = FB + (y1 + 2) * UI_W;
   const unsigned long t0 = (unsigned long)clock();
   for (;;) {

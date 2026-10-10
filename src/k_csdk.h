@@ -12,8 +12,13 @@
 #define C6 6 
 #define COLOR_SELECTED 52857 // ((15<<11)|(15<<5)|15)
 
+#ifdef CG50 // the fx-CG50's whole display
+#define LCD_WIDTH_PX 396
+#define LCD_HEIGHT_PX 224
+#else
 #define LCD_WIDTH_PX 320
 #define LCD_HEIGHT_PX 240
+#endif
 
 #ifdef __cplusplus
 extern "C" {

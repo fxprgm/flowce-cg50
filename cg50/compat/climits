@@ -1,0 +1,2 @@
+// <climits> for the freestanding sh-elf toolchain: the C header, nothing in std::
+#include <limits.h>

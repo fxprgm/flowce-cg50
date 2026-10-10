@@ -1200,6 +1200,11 @@ static NOINL void bar() {
 // the keypad's rows as the hardware sees them now (held keys): 6: + -, 7: the arrows
 // (the OS leaves the keypad in its "any key" mode, where they are not valid: scanned once first,
 // as keypadc's kb_Scan, then the OS's mode again)
+#ifdef CG50 // gint's key state in the same rows (cg50/platform/ce_gint.c)
+extern "C" { void cg50_kb_scan(void); unsigned cg50_kb_row(int g); }
+static NOINL void kb_scan() { cg50_kb_scan(); }
+static inline unsigned kb_row(int g) { return cg50_kb_row(g); }
+#else
 static NOINL void kb_scan() {
   volatile unsigned char * const m = (volatile unsigned char *)0xF50000;
   __asm__ volatile("di");
@@ -1210,6 +1215,7 @@ static NOINL void kb_scan() {
   __asm__ volatile("ei");
 }
 static inline unsigned kb_row(int g) { return ((volatile unsigned short *)0xF50010)[g]; }
+#endif
 enum { KB_DOWN = 1, KB_LEFT = 2, KB_RIGHT = 4, KB_UP = 8, KB_ADD = 2, KB_SUB = 4 };
 static NOINL void zoom_at(float cx, float cy, float f) {
   const float w = (vx1 - vx0) * f, m = fabsf(cx) > fabsf(cy) ? fabsf(cx) : fabsf(cy);

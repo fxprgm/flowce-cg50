@@ -1,4 +1,4 @@
-#ifdef TICE
+#if defined TICE && !defined CG50
 #include_next <cmath>
 #else
 namespace std {

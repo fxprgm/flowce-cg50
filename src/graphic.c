@@ -35,7 +35,7 @@ int vGL_get_pixel(unsigned int x,unsigned int y){
   return ti8bpp_screen[x + y * VIR_LCD_PIX_W];
 }  
 
-inline int my_min(int a,int b){
+static inline int my_min(int a,int b){
   return a<b?a:b;
 }
 
@@ -220,10 +220,12 @@ void vGL_End(){
   //boot_ClearVRAM();
   lcd_Control = 0b100100101101; // TI-OS default
   // _boot_InitializeHardware
+#if defined TICE && !defined CG50
   ((void(*)(void))0x000384)();
+#endif
 }
 
-inline uint16_t sdk_rgb(int a,int b,int c){
+static inline uint16_t sdk_rgb(int a,int b,int c){
   return (((a*32)/256)<<11) | (((b*64)/256)<<5) | ((c*32)/256);
 }
 

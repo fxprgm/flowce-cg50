@@ -5,7 +5,7 @@
 #define MATHINPUT_H
 
 #include <vector>
-#if defined(TICE) && !defined(std)
+#if (defined(TICE) || defined(CG50)) && !defined(std)
 #define std ustl
 #endif
 
