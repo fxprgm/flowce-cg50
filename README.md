@@ -14,6 +14,13 @@ have the step-by-step solutions, FlowCE's own graph screen or statistics yet: wi
 is over the 2 MiB the OS allows (`cg50/NOTES.md`). So far it has been tested in an emulator, not on
 a real calculator. Building it: `make -C cg50` with the fxSDK (sh-elf-gcc and gint).
 
+| | | |
+|:-:|:-:|:-:|
+| ![FlowCE on the fx-CG50: the calculus menu from F2](docs/cg50/calculus_menu.png) | ![The antiderivative of x sin x: sin(x) − x cos(x) + C](docs/cg50/integral.png) | ![factor(x³ + 125) = (x + 5)(x² − 5x + 25)](docs/cg50/factor.png) |
+| the calculus menu (F2) | an antiderivative | factoring |
+| ![solve(x² − 2, x): x = −√2, x = √2](docs/cg50/solve.png) | ![The derivative of x² sin x: x² cos(x) + 2x sin(x)](docs/cg50/derivative.png) | ![That derivative graphed in KhiCAS's plot viewer](docs/cg50/plot.png) |
+| solving an equation | a derivative | the plot viewer (F5, 1) |
+
 **Keys.** The rest of this README names the TI-84's keys. On the fx-CG50 press:
 
 | TI-84 key in this README | fx-CG50 key |
