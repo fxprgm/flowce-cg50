@@ -1,3 +1,47 @@
+> **This is a fork of [FlowCE](https://github.com/tommyb3ll/FlowCE) by Tommy Bell
+> ([tommyb3ll](https://github.com/tommyb3ll)), ported to the Casio fx-CG50. Full credit for FlowCE
+> goes to him** (and, through FlowCE, to Bernard Parisse for KhiCAS and Giac). This README is
+> mostly as is from the original FlowCE page, so below this note it talks about the TI-84 Plus CE,
+> its keys and its installer.
+
+## On the fx-CG50
+
+**Install:** download `FlowCE.g3a` from [Releases](https://github.com/fxprgm/flowce-cg50/releases),
+copy it to the calculator's storage memory, and open **FlowCE** from the MAIN MENU.
+
+**This build** is FlowCE 2.4 with units, KhiCAS's plot viewer and its script editor. It does not
+have the step-by-step solutions, FlowCE's own graph screen or statistics yet: with them the add-in
+is over the 2 MiB the OS allows (`cg50/NOTES.md`). So far it has been tested in an emulator, not on
+a real calculator. Building it: `make -C cg50` with the fxSDK (sh-elf-gcc and gint).
+
+**Keys.** The rest of this README names the TI-84's keys. On the fx-CG50 press:
+
+| TI-84 key in this README | fx-CG50 key |
+|---|---|
+| F1 to F5 (algebra, calculus, trig, symbols, more) | F1 to F5 |
+| `mode` | F6 |
+| `2nd` | SHIFT |
+| `alpha` | ALPHA (the letters are where a TI-84 has them, see below) |
+| `math` (templates) | OPTN |
+| `enter` | EXE |
+| `clear`, and ON to stop a calculation | EXIT or AC/ON |
+| `X,T,θ,n` | X,θ,T |
+| `x⁻¹` | S⇔D |
+| `sto→` | → |
+| `(-)`, and `2nd (-)` for Ans | (−), and SHIFT (−) |
+| `2nd enter` (the last input again) | SHIFT EXE |
+| `=` | SHIFT OPTN |
+| `2nd quit` | F6, then Quit (MENU also goes to the Casio MAIN MENU and back) |
+| digits, arrows, `+ − × ÷ ^ x² ( ) ,`, `del`, `log ln sin cos tan`, `vars` | the same keys |
+
+ALPHA types the letter a TI-84 has on that key, not the red Casio letter: A `OPTN`, D `S⇔D`,
+E `sin`, F `cos`, G `tan`, H `^`, I `x²`, J `,`, K `(`, L `)`, M `÷`, N `log`, O `7`, P `8`,
+Q `9`, R `×`, S `ln`, T `4`, U `5`, V `6`, W `−`, X `→`, Y `1`, Z `2`, θ `3`, space `0`, `:` `.`,
+`?` `(−)`, `"` `+`. B and C have no key yet (they are on the TI's `apps` and `prgm`), and
+`a b/c` and `×10ˣ` do nothing yet.
+
+---
+
 <h1 align="center">FlowCE</h1>
 
 <p align="center">
